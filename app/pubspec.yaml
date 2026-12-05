@@ -18,7 +18,7 @@ dependencies:
     path: ../packages/libre_bm6_universal_ble
   package_info_plus: ^10.2.2
   shared_preferences: ^2.5.5
-  universal_ble: ^3.3.0
+  universal_ble: ^3.4.2
   url_launcher: ^6.3.3
 
 dev_dependencies:
