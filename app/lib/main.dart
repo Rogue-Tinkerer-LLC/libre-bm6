@@ -5,10 +5,12 @@ import 'app.dart';
 import 'app_env.dart';
 import 'ble.dart';
 import 'legal_text.dart';
+import 'licenses.dart';
 import 'store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerLicenses();
   final prefs = await SharedPreferences.getInstance();
   runApp(
     LibreBm6App(

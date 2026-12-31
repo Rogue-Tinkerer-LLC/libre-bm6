@@ -31,6 +31,9 @@ flutter:
   generate: true
   uses-material-design: true
 
+  assets:
+    - assets/fonts/Inter-LICENSE.txt
+
   # Bundled, so that both platforms draw the same and nothing is downloaded.
   fonts:
     - family: Inter
