@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/about_page.dart';
 import 'package:libre_bm6_app/app_env.dart';
 import 'package:libre_bm6_app/help_page.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'support.dart';
 
@@ -15,6 +17,51 @@ void main() {
     test('iOS names the system and its version', () {
       expect(iosDetails('iOS', '18.1'), 'iOS 18.1');
     });
+
+    testWidgets('come from the iOS device info on iOS', (tester) async {
+      PackageInfo.setMockInitialValues(
+        appName: '',
+        packageName: '',
+        version: '1.2.3',
+        buildNumber: '45',
+        buildSignature: '',
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/device_info'),
+        (_) async => {
+          for (final key in ['name', 'model', 'modelName', 'localizedModel'])
+            key: '',
+          for (final key in [
+            'freeDiskSize',
+            'totalDiskSize',
+            'physicalRamSize',
+            'availableRamSize',
+          ])
+            key: 0,
+          'isPhysicalDevice': true,
+          'isiOSAppOnMac': false,
+          'isiOSAppOnVision': false,
+          'utsname': {
+            for (final key in [
+              'sysname',
+              'nodename',
+              'release',
+              'version',
+              'machine',
+            ])
+              key: '',
+          },
+          'systemName': 'iOS',
+          'systemVersion': '18.1',
+        },
+      );
+
+      expect(await AppEnv.platform.info(), (
+        version: '1.2.3',
+        build: '45',
+        os: 'iOS 18.1',
+      ));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 
   group('AboutPage', () {
@@ -54,12 +101,8 @@ void main() {
   group('HelpPage', () {
     const details = 'App 1.2.3 (45) / Android 17 (API 37)';
 
-    Future<Uri> tapAndCapture(
-      WidgetTester tester,
-      String button, {
-      FakeEnv? fake,
-    }) async {
-      final env = fake ?? FakeEnv();
+    Future<Uri> tapAndCapture(WidgetTester tester, String button) async {
+      final env = FakeEnv();
       await tester.pumpWidget(localized(HelpPage(env: env.env)));
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
@@ -94,16 +137,6 @@ void main() {
         uri.queryParameters['body'],
         'What happened:\n\nWhat you expected:\n\nSteps to reproduce:'
         '\n\n\n$details',
-      );
-    });
-
-    testWidgets('reports the iOS version on iOS', (tester) async {
-      final env = FakeEnv()..os = iosDetails('iOS', '18.1');
-      final uri = await tapAndCapture(tester, 'Contact support', fake: env);
-
-      expect(
-        uri.queryParameters['body'],
-        'How can we help?\n\n\nApp 1.2.3 (45) / iOS 18.1',
       );
     });
 
