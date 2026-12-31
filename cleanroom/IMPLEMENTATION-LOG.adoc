@@ -274,3 +274,5 @@ These are hardware observations for Tag to relay.
 * He unfroze it once the same day for a single fix, `8bd8d68`, made by a fresh implementer under the clean-room rule.
 * The library is frozen again as of `8bd8d68`. Further changes need Tag's explicit decision to unfreeze.
 * Work built on top of the frozen library is outside the scope of this log.
+* On 2026-12-30 Tag lifted the freeze of 2026-11-14 entirely, which supersedes the two entries above: "Approved. We can remove the freeze entirely. That was only while working in the 'clean room'. Any changes we layer on top are our own."
+* Later changes to the packages are the project's own work, layered on the clean-room implementation. The clean-room reading rules still apply.
