@@ -122,6 +122,10 @@ Advertisement? decodeManufacturerData(int companyId, List<int> data) {
 
 /// Decrypts the first AD structure with length `0x11` and type `0xFF` in a
 /// raw advertisement record, or returns null if there is none.
+///
+/// Deliberately does not apply the specification's iBeacon skip. The block is
+/// found by its length and type, so a beacon structure in the same record
+/// cannot be mistaken for it, and skipping the record would lose that reading.
 Advertisement? decodeScanRecord(List<int> record) {
   for (var i = 0; i + 1 < record.length && record[i] != 0;) {
     final length = record[i];

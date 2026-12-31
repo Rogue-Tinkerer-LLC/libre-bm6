@@ -314,3 +314,9 @@ The cleanup gaps came from a code review and were each reproduced with a forced 
 * Cancelling a `scan()` subscription could still throw when the result stream failed to cancel. It no longer does.
 
 The specification does not mention a zero terminator in the raw record. `decodeScanRecord` stops there because a zero length byte ends the significant part of the data under the general Bluetooth advertising format.
+
+On 2026-12-30 Tag decided that `decodeScanRecord` keeps decoding a record that also carries an iBeacon structure: "leave it per your recommendation." This is the project's own decision, layered on the clean-room implementation, and it differs from the specification's connect-path step on purpose. The app does not call the function. The reasons:
+
+* The iBeacon structure and the encrypted block share no content.
+* The block is picked by its length and type, so a beacon structure cannot be mistaken for it.
+* Skipping the record would drop every reading that arrives beside a beacon structure.
