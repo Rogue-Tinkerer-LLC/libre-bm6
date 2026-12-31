@@ -7,6 +7,10 @@ import 'l10n/app_localizations.dart';
 import 'legal_page.dart';
 import 'store.dart';
 
+/// Bundled with the app in weights 400 and 500, the only two that the theme's
+/// text styles ask for.
+const fontFamily = 'Inter';
+
 /// A strictly black and white theme, with no seed or accent colors.
 ThemeData buildTheme(Brightness brightness) {
   final light = brightness == Brightness.light;
@@ -14,6 +18,7 @@ ThemeData buildTheme(Brightness brightness) {
   final bg = light ? Colors.white : Colors.black;
   return ThemeData(
     useMaterial3: true,
+    fontFamily: fontFamily,
     colorScheme: ColorScheme(
       brightness: brightness,
       primary: fg,

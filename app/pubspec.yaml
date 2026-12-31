@@ -30,3 +30,12 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+
+  # Bundled, so that both platforms draw the same and nothing is downloaded.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
