@@ -105,6 +105,32 @@ void main() {
       expect(find.text('Try again'), findsOneWidget);
     });
 
+    testWidgets('turning Bluetooth off stops the search and allows a retry', (
+      tester,
+    ) async {
+      final ble = await openScanner(tester);
+      ble.turnedOff.add(null);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Bluetooth is off'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(ble.scanCancels, 1);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.pump();
+      expect(ble.scanListens, 2);
+      expect(
+        find.textContaining('Looking for battery monitors'),
+        findsOneWidget,
+      );
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(ble.turnedOff.hasListener, isFalse);
+    });
+
     testWidgets('shows when permission is denied', (tester) async {
       await openScanner(
         tester,

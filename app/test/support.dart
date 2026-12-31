@@ -43,6 +43,7 @@ class FakeBle {
   BleReadiness readiness = BleReadiness.ready;
   final scanStreams = <StreamController<ScanResult>>[];
   final liveStreams = <StreamController<LiveData>>[];
+  final turnedOff = StreamController<void>.broadcast();
   int scanListens = 0;
   int scanCancels = 0;
 
@@ -88,6 +89,7 @@ class FakeBle {
       return controller.stream;
     },
     ready: () async => await readyGate?.future ?? readiness,
+    turnedOff: () => turnedOff.stream,
   );
 }
 

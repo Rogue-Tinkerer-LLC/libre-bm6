@@ -11,12 +11,18 @@ typedef ScanResult = ({String deviceId, adapter.Advertisement advertisement});
 
 /// The Bluetooth functions the pages use, so tests can swap in fakes.
 class Ble {
-  const Ble({required this.scan, required this.liveData, required this.ready});
+  const Ble({
+    required this.scan,
+    required this.liveData,
+    required this.ready,
+    required this.turnedOff,
+  });
 
   static const platform = Ble(
     scan: adapter.scan,
     liveData: adapter.liveData,
     ready: _platformReady,
+    turnedOff: _platformTurnedOff,
   );
 
   final Stream<ScanResult> Function() scan;
@@ -25,7 +31,14 @@ class Ble {
   /// Requests the Bluetooth permissions if needed and reports whether
   /// Bluetooth can be used.
   final Future<BleReadiness> Function() ready;
+
+  /// Emits when Bluetooth turns off, which ends a scan without an error.
+  final Stream<void> Function() turnedOff;
 }
+
+Stream<void> _platformTurnedOff() => UniversalBle.availabilityStream.where(
+  (state) => state == AvailabilityState.poweredOff,
+);
 
 Future<BleReadiness> _platformReady() async {
   if (!await UniversalBle.hasPermissions()) {

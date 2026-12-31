@@ -41,6 +41,7 @@ class _ScannerPageState extends State<ScannerPage> {
   Object? _error;
   final _found = <String, Advertisement>{};
   StreamSubscription<ScanResult>? _subscription;
+  StreamSubscription<void>? _turnedOff;
 
   @override
   void initState() {
@@ -57,6 +58,7 @@ class _ScannerPageState extends State<ScannerPage> {
   /// Stops the current scan. Stopping throws while Bluetooth is off, and a
   /// cancelled subscription repeats its result, so the error is dropped.
   Future<void> _cancelScan() async {
+    unawaited(_turnedOff?.cancel());
     final subscription = _subscription;
     _subscription = null;
     await subscription?.cancel().catchError((Object _) {});
@@ -80,6 +82,10 @@ class _ScannerPageState extends State<ScannerPage> {
       if (!matchesDeviceId(deviceId, advertisement.mac)) return;
       setState(() => _found[deviceId] = advertisement);
     }, onError: (Object error) => setState(() => _error = error));
+    _turnedOff = widget.ble.turnedOff().listen((_) {
+      unawaited(_cancelScan());
+      setState(() => _readiness = BleReadiness.off);
+    });
   }
 
   Future<void> _saveAs(String deviceId, Advertisement advertisement) async {
