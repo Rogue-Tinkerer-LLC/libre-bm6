@@ -8,7 +8,7 @@ We treat you and your data the way we want to be treated. There is no account, n
 
 ## What the App Stores
 
-The app stores only the battery monitors you save: each one's Bluetooth identifier and the name you give it. It also keeps a record of your agreement to the Terms of Service. This stays in the app's private storage on your phone. Where the system allows it, the app excludes this from backups. Otherwise, your phone's own backup may include it. Deleting a battery monitor removes it. Uninstalling the app removes everything from your phone.
+The app stores only the battery monitors you save: each one's Bluetooth identifier and the name you give it. It also keeps a record of your agreement to the Terms of Service: the date of the terms, a fingerprint of their exact text (a SHA-256 hash), and when you agreed. This stays in the app's private storage on your phone. Where the system allows it, the app excludes this from backups. Otherwise, your phone's own backup may include it. Deleting a battery monitor removes it. Uninstalling the app removes everything from your phone.
 
 ## Bluetooth Permissions
 
@@ -16,7 +16,7 @@ The app asks for permission to find and connect to nearby Bluetooth devices. It 
 
 ## Bug Reports and Support
 
-If you tap Report a bug or Contact support, your browser opens a new issue on the project's GitHub page. The draft holds the app version and your phone's operating system version, and you can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub's own terms and privacy policy apply there.
+If you tap Report a bug or Contact support, your browser opens a new issue on the project's GitHub page. The draft holds the app version and your phone's operating system version. You can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub's own terms and privacy policy apply there.
 
 ## Source Code
 

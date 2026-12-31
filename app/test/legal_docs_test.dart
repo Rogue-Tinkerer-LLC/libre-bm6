@@ -84,4 +84,13 @@ void main() {
 
     expect(termsHash(), sha256.convert(bytes).toString());
   });
+
+  // The record stores a hash of the terms, so the policy must say so.
+  test('the privacy policy names the agreement record and its hash', () {
+    expect(
+      l.privacyStored,
+      contains('record of your agreement to the Terms of Service'),
+    );
+    expect(l.privacyStored, contains('SHA-256'));
+  });
 }
