@@ -423,6 +423,28 @@ void main() {
       });
     });
 
+    test('restarts during one slow cancel connect once', () {
+      fakeAsync((async) {
+        startSession(async, cancelDelay: const Duration(seconds: 25));
+        async.elapse(const Duration(seconds: 5));
+        session.restart();
+        // The first restart gives up at 15 s, so this one starts afresh.
+        async.elapse(const Duration(seconds: 11));
+        session.restart();
+        async.elapse(const Duration(seconds: 14));
+
+        link.last.add(frame());
+        async.flushMicrotasks();
+        expect(link.streams, hasLength(2));
+        expect(link.maxActive, 1);
+        expect(session.history, hasLength(1));
+
+        session.close();
+        async.elapse(const Duration(seconds: 25));
+        expect(link.active, 0);
+      });
+    });
+
     test('restart completes when the new connection reports an error', () {
       fakeAsync((async) {
         startSession(async);

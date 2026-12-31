@@ -62,8 +62,8 @@ class LiveSession {
   Timer? _retry;
   Timer? _watchdog;
   bool _closed = false;
-  // Bumped by restart() so an automatic reconnect already waiting on a
-  // cancel does not open a second connection.
+  // Bumped by restart() so a reconnect already waiting on a cancel does not
+  // open a second connection.
   int _generation = 0;
   Completer<void>? _restartDone;
   Timer? _restartTimer;
@@ -108,7 +108,10 @@ class LiveSession {
     _cancelling = _cancelling
         .then<void>((_) => old?.cancel())
         .catchError((Object _) {});
-    _cancelling.then((_) => _open());
+    final generation = _generation;
+    _cancelling.then((_) {
+      if (generation == _generation) _open();
+    });
     return done.future;
   }
 
