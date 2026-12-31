@@ -111,6 +111,21 @@ void main() {
       expect(data.voltage, closeTo(12.0, 1e-9));
     });
 
+    test('keeps the temperature positive for any other sign byte', () {
+      final data = LiveData.parse(
+        hex('d1 55 07 02 05 00 32 04 b0 00 00 00 00 00 00 00'),
+      )!;
+      expect(data.temperature, 5);
+    });
+
+    test('reads both event counters as 16-bit big-endian', () {
+      final data = LiveData.parse(
+        hex('d1 55 07 00 05 00 32 04 b0 01 02 03 04 00 00 00'),
+      )!;
+      expect(data.rapidAccelerations, 0x0102);
+      expect(data.rapidDecelerations, 0x0304);
+    });
+
     test('ignores the D1 55 07 FF acknowledgement', () {
       expect(
         LiveData.parse(hex('d1 55 07 ff 00 00 00 00 00 00 00 00 00 00 00 00')),
@@ -121,6 +136,7 @@ void main() {
     test('ignores frames of another type', () {
       expect(LiveData.parse(padded([0xd1, 0x55, 0x01, 0x01, 0x07])), isNull);
       expect(LiveData.parse(padded([0x00, 0x55, 0x07])), isNull);
+      expect(LiveData.parse(padded([0xd1, 0x00, 0x07])), isNull);
     });
 
     test('rejects input that is not 16 bytes', () {
@@ -161,6 +177,7 @@ void main() {
         hex('00 00 00 00 00 01 04 b0 0a 01 00 02 58 02 00 00'),
       );
       expect(ad.mac, '00:00:00:00:00:01');
+      expect(ad.status, 1);
       expect(ad.crankingVoltage, closeTo(6.0, 1e-9));
       expect(ad.crankingStatus, 2);
     });
@@ -203,6 +220,15 @@ void main() {
       expectVector(
         decodeScanRecord([...inside, 0x11, 0xff, ...hex(vectorCiphertext)]),
       );
+    });
+
+    test('decodeScanRecord stops at the zero terminator', () {
+      final record = [
+        0x02, 0x01, 0x06, // flags
+        0x00, // terminator
+        0x11, 0xff, ...hex(vectorCiphertext),
+      ];
+      expect(decodeScanRecord(record), isNull);
     });
 
     test('decodeScanRecord returns null without the structure', () {
