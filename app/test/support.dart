@@ -47,6 +47,10 @@ class FakeBle {
   int scanListens = 0;
   int scanCancels = 0;
 
+  /// Whether the phone is scanning. It runs one scan, which every listener
+  /// shares and any cancel stops.
+  bool scanning = false;
+
   /// Thrown by a scan cancel, as stopping a scan does while Bluetooth is off.
   Object? scanCancelError;
 
@@ -59,14 +63,26 @@ class FakeBle {
   /// The most recent scan.
   StreamController<ScanResult> get scanResults => scanStreams.last;
 
+  /// Reports [result] as the phone's scan does: to nobody once it stopped.
+  void advertise(ScanResult result) {
+    if (!scanning) return;
+    for (final scan in scanStreams) {
+      if (scan.hasListener) scan.add(result);
+    }
+  }
+
   // The async onCancel callbacks return futures from the test zone, which
   // the widget tester's fake clock can complete.
   Ble get ble => Ble(
     scan: () {
       final controller = StreamController<ScanResult>(
-        onListen: () => scanListens++,
+        onListen: () {
+          scanListens++;
+          scanning = true;
+        },
         onCancel: () async {
           scanCancels++;
+          scanning = false;
           if (scanCancelError case final error?) throw error;
         },
       );

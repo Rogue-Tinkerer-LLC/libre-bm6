@@ -257,5 +257,48 @@ void main() {
       expect(ble.scanCancels, 1);
       expect(find.text('Saved Battery Monitors'), findsOneWidget);
     });
+
+    /// Leaves the scanner and opens a new one before the old one is disposed.
+    Future<void> reopenWhileLeaving(WidgetTester tester) async {
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+      expect(find.byType(ScannerPage, skipOffstage: false), findsNWidgets(2));
+    }
+
+    testWidgets('reopening while the old page leaves keeps scanning', (
+      tester,
+    ) async {
+      final ble = await openScanner(tester);
+      await reopenWhileLeaving(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ScannerPage), findsOneWidget);
+
+      ble.advertise((deviceId: deviceId, advertisement: advertisement()));
+      await tester.pump();
+      expect(find.text(deviceId), findsOneWidget);
+    });
+
+    testWidgets('a leaving page that is still checking never scans', (
+      tester,
+    ) async {
+      final oldCheck = Completer<BleReadiness>();
+      final ble = await openScanner(
+        tester,
+        ble: FakeBle()..readyGate = oldCheck,
+      );
+      ble.readyGate = null;
+      await reopenWhileLeaving(tester);
+      oldCheck.complete(BleReadiness.ready);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ScannerPage), findsOneWidget);
+
+      ble.advertise((deviceId: deviceId, advertisement: advertisement()));
+      await tester.pump();
+      expect(find.text(deviceId), findsOneWidget);
+    });
   });
 }

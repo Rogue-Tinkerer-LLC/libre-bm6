@@ -37,6 +37,10 @@ class ScannerPage extends StatefulWidget {
 }
 
 class _ScannerPageState extends State<ScannerPage> {
+  /// The newest scanner page, the only one that may scan. The phone runs one
+  /// scan, so a page still animating out would stop it for the next one.
+  static _ScannerPageState? _newest;
+
   BleReadiness? _readiness;
   Object? _error;
   final _found = <String, Advertisement>{};
@@ -46,12 +50,15 @@ class _ScannerPageState extends State<ScannerPage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_newest?._cancelScan());
+    _newest = this;
     _start();
   }
 
   @override
   void dispose() {
     unawaited(_cancelScan());
+    if (_newest == this) _newest = null;
     super.dispose();
   }
 
@@ -73,7 +80,7 @@ class _ScannerPageState extends State<ScannerPage> {
       _found.clear();
     });
     final readiness = await widget.ble.ready();
-    if (!mounted) return;
+    if (!mounted || _newest != this) return;
     setState(() => _readiness = readiness);
     // A pull during the first check runs a second check alongside it.
     if (readiness != BleReadiness.ready || _subscription != null) return;
