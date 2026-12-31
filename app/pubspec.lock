@@ -492,10 +492,10 @@ packages:
     dependency: "direct main"
     description:
       name: universal_ble
-      sha256: cf543eb77471b82ab673077ec5cd84d31f8cbb2ada9e076ce6ca3fa3ee09e0a5
+      sha256: "05d2472e9ef59b3780dd3194c0f92c0960c9bdc73a9e5fa31e77cf2eb5af5b62"
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.1"
+    version: "3.5.5"
   url_launcher:
     dependency: "direct main"
     description:
