@@ -405,6 +405,29 @@ void main() {
         });
       });
 
+      test('ignores frames that arrive while its own close waits', () {
+        fakeAsync((async) {
+          startSession(async, cancelDelay: const Duration(seconds: 2));
+          // Opened before the first session closes, as when a page is reopened
+          // while the old one is still animating out.
+          var nextChanges = 0;
+          final next = LiveSession(
+            link.call,
+            deviceId,
+            onChange: () => nextChanges++,
+          )..start();
+          session.close();
+          next.close();
+          async.elapse(const Duration(seconds: 1));
+          link.last.add(frame());
+          async.elapse(const Duration(seconds: 4));
+
+          expect(link.active, 0);
+          expect(nextChanges, 0);
+          expect(async.pendingTimers, isEmpty);
+        });
+      });
+
       test('another device does not wait', () {
         fakeAsync((async) {
           startSession(async, cancelDelay: const Duration(seconds: 30));

@@ -136,6 +136,9 @@ class LiveSession {
   }
 
   void _onData(LiveData data) {
+    // A dropped connection keeps delivering until its cancel, which can wait
+    // for another session's disconnect.
+    if (_subscription == null) return;
     _settleRestart();
     if (!_gotFrame) lastError = null;
     _gotFrame = true;
