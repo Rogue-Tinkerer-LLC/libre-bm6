@@ -47,10 +47,11 @@ class _MonitorPageState extends State<MonitorPage> {
   Future<void> _start() async {
     setState(() => _readiness = null);
     final readiness = await widget.ble.ready();
-    if (!mounted) return;
+    // A pull during the first check runs a second check alongside it. Once the
+    // session has started, it reports Bluetooth problems itself.
+    if (!mounted || _started) return;
     setState(() => _readiness = readiness);
-    // A pull during the first check runs a second check alongside it.
-    if (readiness != BleReadiness.ready || _started) return;
+    if (readiness != BleReadiness.ready) return;
     _started = true;
     _session.start();
   }

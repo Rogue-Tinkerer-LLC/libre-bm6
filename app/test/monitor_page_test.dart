@@ -148,6 +148,37 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a late second check does not hide the live connection', (
+      tester,
+    ) async {
+      final first = Completer<BleReadiness>();
+      final second = Completer<BleReadiness>();
+      ble = FakeBle()..readyGate = first;
+      await tester.pumpWidget(
+        localized(
+          MonitorPage(ble: ble.ble, device: const SavedDevice(deviceId, 'Car')),
+        ),
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      });
+      ble.readyGate = second;
+      await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      first.complete(BleReadiness.ready);
+      await tester.pump();
+      second.complete(BleReadiness.off);
+      await tester.pump();
+      await send(tester, frame(voltage: 13.95));
+
+      expect(find.text('13.95 V'), findsOneWidget);
+      expect(find.textContaining('Bluetooth is off'), findsNothing);
+      expect(find.text('Live'), findsOneWidget);
+    });
+
     testWidgets('reopening waits for the old page to disconnect', (
       tester,
     ) async {
