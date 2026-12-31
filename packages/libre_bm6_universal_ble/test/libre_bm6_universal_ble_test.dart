@@ -30,6 +30,8 @@ class FakeBle extends UniversalBlePlatform {
   BleOutputProperty? writeProperty;
   var connected = false;
   var failWrite = false;
+  var failStartScan = false;
+  var failScanStream = false;
   var failStopScan = false;
   var failCancel = false;
   var failConnectionStream = false;
@@ -78,7 +80,11 @@ class FakeBle extends UniversalBlePlatform {
   }
 
   @override
-  Stream<BleDevice> get scanStream => tracked(super.scanStream);
+  Stream<BleDevice> get scanStream => tracked(
+    failScanStream
+        ? Stream.error(StateError('scan stream failed'))
+        : super.scanStream,
+  );
 
   @override
   Stream<bool> connectionStream(String deviceId) {
@@ -105,6 +111,7 @@ class FakeBle extends UniversalBlePlatform {
     PlatformConfig? platformConfig,
   }) async {
     calls.add('startScan');
+    if (failStartScan) throw StateError('scan refused');
     this.scanFilter = scanFilter;
   }
 
@@ -235,6 +242,26 @@ void main() {
       await settle();
 
       expect(voltages, [closeTo(13.50, 1e-9), closeTo(13.26, 1e-9)]);
+      await subscription.cancel();
+    });
+
+    test('reports a scan that cannot start', () async {
+      ble.failStartScan = true;
+      final errors = <Object>[];
+      final subscription = scan().listen((_) {}, onError: errors.add);
+      await settle();
+
+      expect(errors.single, isA<StateError>());
+      await subscription.cancel();
+    });
+
+    test('passes on an error from the result stream', () async {
+      ble.failScanStream = true;
+      final errors = <Object>[];
+      final subscription = scan().listen((_) {}, onError: errors.add);
+      await settle();
+
+      expect(errors.single, isA<StateError>());
       await subscription.cancel();
     });
 
@@ -465,6 +492,22 @@ void main() {
 
       expect(errors, isEmpty);
       expect(ble.listeners, 0);
+    });
+
+    test('a valid frame after a disconnect is dropped', () async {
+      final events = <Object>[];
+      final done = Completer<void>();
+      liveData(deviceId)
+          .listen(events.add, onError: events.add, onDone: done.complete);
+      await settle();
+
+      ble
+        ..drop()
+        ..notify(hex('60 5a 04 2a d4 97 01 9a 91 af 63 7f c8 74 c9 d1'));
+      await done.future;
+      await settle();
+
+      expect(events, isEmpty);
     });
 
     test('notifications during cancel are dropped', () async {
