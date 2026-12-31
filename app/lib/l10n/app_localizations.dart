@@ -97,10 +97,10 @@ abstract class AppLocalizations {
   /// **'Libre BM6'**
   String get appTitle;
 
-  /// Button that accepts the Terms of Service on first launch.
+  /// Button that accepts the Terms of Service on first launch. termsLicense quotes this label.
   ///
   /// In en, this message translates to:
-  /// **'Accept'**
+  /// **'I agree'**
   String get accept;
 
   /// No description provided for @cancel.
@@ -457,6 +457,18 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyTitle;
 
+  /// Date line under the title of the Terms of Service.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String termsUpdated(DateTime date);
+
+  /// Shown with the Terms of Service on first launch only. Not part of the terms. It names four of their section headings.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read these terms before you use Libre BM6. Readings may be wrong, so do not rely on the app for any safety decision, and never use it while driving. The sections that matter most are No Warranty, No Liability, Readings May Be Wrong, and Safety.'**
+  String get termsGateIntro;
+
   /// No description provided for @termsSummaryHeading.
   ///
   /// In en, this message translates to:
@@ -478,7 +490,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsLicense.
   ///
   /// In en, this message translates to:
-  /// **'Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By using the app, you agree to these terms. If you do not agree, please do not use the app.'**
+  /// **'Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By tapping \"I agree\" in the app, or by installing or using it, you accept these terms. If you do not agree, please do not use the app.'**
   String get termsLicense;
 
   /// No description provided for @termsWarrantyHeading.
@@ -562,7 +574,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsChanges.
   ///
   /// In en, this message translates to:
-  /// **'These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply.'**
+  /// **'These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply. When they change, the app asks you to agree again.'**
   String get termsChanges;
 
   /// No description provided for @termsContactHeading.

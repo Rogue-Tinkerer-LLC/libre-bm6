@@ -4,9 +4,9 @@
   "@appTitle": {
     "description": "App name in the task switcher."
   },
-  "accept": "Accept",
+  "accept": "I agree",
   "@accept": {
-    "description": "Button that accepts the Terms of Service on first launch."
+    "description": "Button that accepts the Terms of Service on first launch. termsLicense quotes this label."
   },
   "cancel": "Cancel",
   "save": "Save",
@@ -190,10 +190,24 @@
   },
   "termsTitle": "Terms of Service",
   "privacyTitle": "Privacy Policy",
+  "termsUpdated": "Last updated: {date}",
+  "@termsUpdated": {
+    "description": "Date line under the title of the Terms of Service.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "termsGateIntro": "Please read these terms before you use Libre BM6. Readings may be wrong, so do not rely on the app for any safety decision, and never use it while driving. The sections that matter most are No Warranty, No Liability, Readings May Be Wrong, and Safety.",
+  "@termsGateIntro": {
+    "description": "Shown with the Terms of Service on first launch only. Not part of the terms. It names four of their section headings."
+  },
   "termsSummaryHeading": "The Short Version",
   "termsSummary": "This app is free software. It comes with no warranty, and nobody who made it is liable for what happens when you use it. Please do not rely on it for safety, and never use it while driving.",
   "termsLicenseHeading": "Free Software",
-  "termsLicense": "Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By using the app, you agree to these terms. If you do not agree, please do not use the app.",
+  "termsLicense": "Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By tapping \"I agree\" in the app, or by installing or using it, you accept these terms. If you do not agree, please do not use the app.",
   "termsWarrantyHeading": "No Warranty",
   "termsWarranty": "As section 6 of the MPL 2.0 says, the app is provided \"as is\", without any warranty, whether express, implied, or statutory. There is no promise that it is free of defects, fit for any particular purpose, or non-infringing. You take on the entire risk as to its quality and performance. If it turns out to be defective, you, and not any contributor, bear the cost of any servicing, repair, or correction.",
   "termsLiabilityHeading": "No Liability",
@@ -207,7 +221,7 @@
   "termsFullLicenseHeading": "The Full License",
   "termsFullLicense": "The complete text of the MPL 2.0 is available at https://mozilla.org/MPL/2.0/. It governs the software itself. Nothing in these terms restricts any right the MPL 2.0 gives you. If these terms and the MPL 2.0 conflict about the software, the MPL 2.0 governs.",
   "termsChangesHeading": "Changes",
-  "termsChanges": "These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply.",
+  "termsChanges": "These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply. When they change, the app asks you to agree again.",
   "termsContactHeading": "Contact",
   "termsContact": "Please ask questions about these terms on the project's issues page at {url}.",
   "@termsContact": {

@@ -15,7 +15,7 @@ void main() {
       expect(find.text('Terms of Service'), findsOneWidget);
       expect(find.text('Saved Battery Monitors'), findsNothing);
 
-      await tester.tap(find.text('Accept'));
+      await tester.tap(find.text('I agree'));
       await tester.pumpAndSettle();
 
       expect(find.text('Saved Battery Monitors'), findsOneWidget);
@@ -35,7 +35,7 @@ void main() {
         prefs: {'acceptedTerms': fnv1a64('an older version of the Terms')},
       );
 
-      expect(find.text('Accept'), findsOneWidget);
+      expect(find.text('I agree'), findsOneWidget);
     });
 
     testWidgets('treats the legacy accepted flag as not accepted', (
@@ -43,7 +43,7 @@ void main() {
     ) async {
       await pumpApp(tester, prefs: {'termsAccepted': true});
 
-      expect(find.text('Accept'), findsOneWidget);
+      expect(find.text('I agree'), findsOneWidget);
     });
 
     testWidgets('stores the same fingerprint under another locale', (
@@ -64,7 +64,25 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Saved Battery Monitors'), findsOneWidget);
-      expect(find.text('Accept'), findsNothing);
+      expect(find.text('I agree'), findsNothing);
+    });
+
+    testWidgets('shows the intro, the date, and an enabled button at once', (
+      tester,
+    ) async {
+      await pumpApp(tester, prefs: {});
+
+      expect(
+        find.textContaining('Please read these terms').hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Last updated: December 30, 2026').hitTestable(),
+        findsOneWidget,
+      );
+      final button = find.widgetWithText(FilledButton, 'I agree');
+      expect(button.hitTestable(), findsOneWidget);
+      expect(tester.widget<FilledButton>(button).enabled, isTrue);
     });
 
     testWidgets('links to the privacy policy from the first-launch page', (
@@ -95,6 +113,20 @@ void main() {
       final tops = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(tops, [...tops]..sort());
       expect(tops.toSet(), hasLength(4));
+    });
+
+    testWidgets('opens the dated terms without the first-launch parts', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Terms of Service'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Last updated: December 30, 2026'), findsOneWidget);
+      expect(find.textContaining('Please read these terms'), findsNothing);
+      expect(find.text('I agree'), findsNothing);
     });
 
     testWidgets('opens the privacy policy', (tester) async {

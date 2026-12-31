@@ -18,6 +18,7 @@ class TermsPage extends StatelessWidget {
     return _LegalPage(
       env: env,
       title: l.termsTitle,
+      preamble: [termsDateLine(l), if (onAccept != null) l.termsGateIntro],
       sections: termsSections(l),
       bottom: onAccept == null
           ? null
@@ -60,12 +61,16 @@ class _LegalPage extends StatelessWidget {
     required this.env,
     required this.title,
     required this.sections,
+    this.preamble = const [],
     this.bottom,
   });
 
   final AppEnv env;
   final String title;
   final List<LegalSection> sections;
+
+  /// Paragraphs above the first section.
+  final List<String> preamble;
   final Widget? bottom;
 
   @override
@@ -77,6 +82,10 @@ class _LegalPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            for (final paragraph in preamble) ...[
+              Text(paragraph, style: text.bodyMedium),
+              const SizedBox(height: 16),
+            ],
             for (final (heading, body) in sections) ...[
               Semantics(
                 header: true,

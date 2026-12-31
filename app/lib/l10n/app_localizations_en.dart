@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Libre BM6';
 
   @override
-  String get accept => 'Accept';
+  String get accept => 'I agree';
 
   @override
   String get cancel => 'Cancel';
@@ -242,6 +242,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyTitle => 'Privacy Policy';
 
   @override
+  String termsUpdated(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last updated: $dateString';
+  }
+
+  @override
+  String get termsGateIntro =>
+      'Please read these terms before you use Libre BM6. Readings may be wrong, so do not rely on the app for any safety decision, and never use it while driving. The sections that matter most are No Warranty, No Liability, Readings May Be Wrong, and Safety.';
+
+  @override
   String get termsSummaryHeading => 'The Short Version';
 
   @override
@@ -253,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsLicense =>
-      'Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By using the app, you agree to these terms. If you do not agree, please do not use the app.';
+      'Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 (\"MPL 2.0\"). By tapping \"I agree\" in the app, or by installing or using it, you accept these terms. If you do not agree, please do not use the app.';
 
   @override
   String get termsWarrantyHeading => 'No Warranty';
@@ -302,7 +314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsChanges =>
-      'These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply.';
+      'These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply. When they change, the app asks you to agree again.';
 
   @override
   String get termsContactHeading => 'Contact';

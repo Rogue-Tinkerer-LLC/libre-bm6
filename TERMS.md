@@ -2,13 +2,15 @@
 
 # Terms of Service
 
+Last updated: December 30, 2026
+
 ## The Short Version
 
 This app is free software. It comes with no warranty, and nobody who made it is liable for what happens when you use it. Please do not rely on it for safety, and never use it while driving.
 
 ## Free Software
 
-Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 ("MPL 2.0"). By using the app, you agree to these terms. If you do not agree, please do not use the app.
+Libre BM6 is free and open-source software. Its source code is available under the Mozilla Public License, version 2.0 ("MPL 2.0"). By tapping "I agree" in the app, or by installing or using it, you accept these terms. If you do not agree, please do not use the app.
 
 ## No Warranty
 
@@ -36,7 +38,7 @@ The complete text of the MPL 2.0 is available at <https://mozilla.org/MPL/2.0/>.
 
 ## Changes
 
-These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply.
+These terms may change in a future version of the app. The terms shown in the version you use are the ones that apply. When they change, the app asks you to agree again.
 
 ## Contact
 
