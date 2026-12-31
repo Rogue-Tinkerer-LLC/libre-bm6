@@ -31,6 +31,8 @@ class FakeBle extends UniversalBlePlatform {
   var connected = false;
   var failWrite = false;
   var failStopScan = false;
+  var failCancel = false;
+  var failConnectionStream = false;
   Future<void> Function()? onDiscoverServices;
 
   /// Open subscriptions on the plugin's connection and value streams.
@@ -66,9 +68,10 @@ class FakeBle extends UniversalBlePlatform {
           onDone: controller.close,
         );
       },
-      onCancel: () {
+      onCancel: () async {
         listeners--;
-        return subscription.cancel();
+        await subscription.cancel();
+        if (failCancel) throw StateError('cancel failed');
       },
     );
     return controller.stream;
@@ -78,8 +81,10 @@ class FakeBle extends UniversalBlePlatform {
   Stream<BleDevice> get scanStream => tracked(super.scanStream);
 
   @override
-  Stream<bool> connectionStream(String deviceId) =>
-      tracked(super.connectionStream(deviceId));
+  Stream<bool> connectionStream(String deviceId) {
+    if (failConnectionStream) throw StateError('no connection stream');
+    return tracked(super.connectionStream(deviceId));
+  }
 
   @override
   Stream<Uint8List> characteristicValueStream(
@@ -257,6 +262,17 @@ void main() {
       expect(ble.calls, ['startScan', 'stopScan', 'startScan']);
       await again.cancel();
     });
+
+    test('a cancel never throws when the result stream cannot', () async {
+      ble.failCancel = true;
+      final subscription = scan().listen((_) {});
+      await settle();
+
+      await subscription.cancel();
+
+      expect(ble.listeners, 0);
+      expect(ble.calls, ['startScan', 'stopScan']);
+    });
   });
 
   group('liveData', () {
@@ -343,6 +359,61 @@ void main() {
 
       await done.future;
       expect(errors.single, isA<StateError>());
+      expect(ble.calls.last, 'disconnect');
+    });
+
+    test('a setup failure disconnects a paused listener once', () async {
+      ble.failWrite = true;
+      final errors = <Object>[];
+      final done = Completer<void>();
+      final subscription = liveData(
+        deviceId,
+      ).listen((_) {}, onError: errors.add, onDone: done.complete)..pause();
+      await settle();
+
+      expect(ble.connected, isFalse);
+      expect(ble.listeners, 0);
+
+      subscription.resume();
+      await done.future;
+      expect(errors.single, isA<StateError>());
+      expect(ble.calls.where((c) => c == 'disconnect'), hasLength(1));
+    });
+
+    test('a failure to listen for disconnects leaks nothing', () async {
+      ble.failConnectionStream = true;
+      final errors = <Object>[];
+      final done = Completer<void>();
+      liveData(deviceId)
+          .listen((_) {}, onError: errors.add, onDone: done.complete);
+
+      await done.future;
+      expect(errors.single, isA<StateError>());
+      expect(ble.listeners, 0);
+      expect(ble.connected, isFalse);
+    });
+
+    test('a failed listener cancel still disconnects', () async {
+      ble.failCancel = true;
+      final subscription = liveData(deviceId).listen((_) {});
+      await settle();
+
+      await subscription.cancel();
+
+      expect(ble.listeners, 0);
+      expect(ble.connected, isFalse);
+    });
+
+    test('a failed listener cancel after a disconnect is contained', () async {
+      ble.failCancel = true;
+      final done = Completer<void>();
+      liveData(deviceId).listen((_) {}, onDone: done.complete);
+      await settle();
+
+      ble.drop();
+      await done.future;
+
+      expect(ble.listeners, 0);
       expect(ble.calls.last, 'disconnect');
     });
 

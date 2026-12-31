@@ -61,9 +61,8 @@ Stream<({String deviceId, Advertisement advertisement})> scan() {
       // Dart returns a failed cancel on every later cancel.
       try {
         await results.cancel();
-      } finally {
-        await UniversalBle.stopScan().catchError((Object _) {});
-      }
+      } catch (_) {}
+      await UniversalBle.stopScan().catchError((Object _) {});
     },
   );
   return controller.stream;
@@ -88,20 +87,35 @@ Stream<LiveData> liveData(String deviceId) {
     if (!controller.isClosed) controller.addError(error, stackTrace);
   }
 
+  // Setup failure and cancel both tear down, and a paused listener delays the
+  // cancel that follows a failure.
+  Future<void>? stopped;
+  Future<void> stop() => stopped ??= () async {
+    for (final subscription in subscriptions) {
+      // A failed cancel must not keep the device connected.
+      try {
+        await subscription.cancel();
+      } catch (_) {}
+    }
+    await UniversalBle.disconnect(deviceId);
+  }();
+
   Future<void> start() async {
     await UniversalBle.connect(deviceId);
     // Listen before writing so the first frames cannot be missed.
-    subscriptions.addAll([
+    subscriptions.add(
       UniversalBle.characteristicValueStream(
         deviceId,
         notifyUuid,
       ).map(decodeNotification).listen((data) {
         if (data != null && !controller.isClosed) controller.add(data);
       }, onError: addError),
+    );
+    subscriptions.add(
       UniversalBle.connectionStream(deviceId).listen((connected) {
         if (!connected) controller.close();
       }),
-    ]);
+    );
     await UniversalBle.discoverServices(deviceId);
     await UniversalBle.subscribeNotifications(
       deviceId,
@@ -124,14 +138,12 @@ Stream<LiveData> liveData(String deviceId) {
     onListen: () => started = start().catchError((Object e, StackTrace s) {
       addError(e, s);
       controller.close();
+      return stop();
     }),
     onCancel: () async {
       // A cancel during setup must not leave the device connected.
       await started;
-      for (final subscription in subscriptions) {
-        await subscription.cancel();
-      }
-      await UniversalBle.disconnect(deviceId);
+      await stop();
     },
   );
   return controller.stream;
