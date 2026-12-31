@@ -442,27 +442,21 @@ void main() {
       });
     });
 
-    test('restart while live waits for the old cancel and resets backoff', () {
+    test('restart while live waits for the old cancel', () {
       fakeAsync((async) {
         startSession(async, cancelDelay: const Duration(seconds: 2));
-        // Grow the backoff first. Each end waits 2 s for its cancel.
-        link.last.close();
-        async.elapse(const Duration(seconds: 4));
-        link.last.close();
-        async.elapse(const Duration(seconds: 6));
         link.last.add(frame(voltage: 12.4));
         async.flushMicrotasks();
-        expect(link.streams, hasLength(3));
 
         var done = false;
         session.restart().then((_) => done = true);
         async.flushMicrotasks();
         expect(session.state, LinkState.reconnecting);
         expect(session.latest?.voltage, 12.4);
-        expect(link.streams, hasLength(3));
+        expect(link.streams, hasLength(1));
 
         async.elapse(const Duration(seconds: 2));
-        expect(link.streams, hasLength(4));
+        expect(link.streams, hasLength(2));
         expect(link.maxActive, 1);
         expect(done, isFalse);
 
@@ -470,10 +464,22 @@ void main() {
         async.flushMicrotasks();
         expect(done, isTrue);
         expect(session.history, [12.4, 12.6]);
+      });
+    });
 
-        // The backoff is back at its first value, after the 2 s cancel.
+    test('restart resets the backoff without a frame', () {
+      fakeAsync((async) {
+        startSession(async);
+        for (final seconds in [2, 4]) {
+          link.last.close();
+          async.flushMicrotasks();
+          expectReconnectAfter(async, Duration(seconds: seconds));
+        }
+
+        session.restart();
+        async.flushMicrotasks();
         link.last.close();
-        async.elapse(const Duration(seconds: 2));
+        async.flushMicrotasks();
         expectReconnectAfter(async, const Duration(seconds: 2));
       });
     });
