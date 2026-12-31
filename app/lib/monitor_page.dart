@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'ble.dart';
+import 'bluetooth_cache.dart';
 import 'l10n/app_localizations.dart';
 import 'live_session.dart';
 import 'store.dart';
@@ -40,7 +41,8 @@ class _MonitorPageState extends State<MonitorPage> {
 
   @override
   void dispose() {
-    unawaited(_session.close());
+    // The plugin can write the address until the disconnect has completed.
+    unawaited(_session.close().whenComplete(clearBluetoothCache));
     super.dispose();
   }
 

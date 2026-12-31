@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/app.dart';
 import 'package:libre_bm6_app/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -75,6 +76,31 @@ void main() {
       expect((await loadStore()).devices, isEmpty);
     });
   });
+
+  testWidgets('clears the plugin cache again once a closed monitor page has '
+      'disconnected', (tester) async {
+    final ble = FakeBle()..liveCancelDelay = const Duration(minutes: 1);
+    await pumpApp(tester, prefs: saved, ble: ble);
+    await tester.tap(find.text('Car'));
+    await tester.pumpAndSettle();
+    expect(ble.liveStreams, hasLength(1));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(clears, isEmpty);
+
+    await tester.tap(find.byTooltip('Actions for Car'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(clears, [0], reason: 'only the delete has cleared it');
+
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(clears, [0, 0]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   group('starting the app', () {
     testWidgets('clears the plugin cache once', (tester) async {

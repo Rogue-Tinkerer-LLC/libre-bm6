@@ -82,7 +82,7 @@ class Store extends ChangeNotifier {
     _devices.removeWhere((d) => d.id == id);
     await _persist();
     // A connection still being set up can write the address back afterwards.
-    // The next start clears it.
+    // The monitor page clears it again once that connection has closed.
     await clearBluetoothCache();
   }
 
