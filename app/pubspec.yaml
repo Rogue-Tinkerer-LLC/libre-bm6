@@ -17,6 +17,7 @@ dependencies:
   intl: any
   libre_bm6_universal_ble:
     path: ../packages/libre_bm6_universal_ble
+  material_ui: ^1.14.0
   package_info_plus: ^10.2.2
   shared_preferences: ^2.5.5
   universal_ble: ^3.5.5
