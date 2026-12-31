@@ -207,7 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpIntro =>
-      'Need help or found a problem? Please tell us on the project\'s GitHub page. Your browser opens with a draft that you can edit before you submit it.';
+      'Need help or found a problem? Please tell us on the project\'s GitHub page. Your browser opens a draft there with your app and operating system versions. Issues are public, and you can edit the draft before you post it.';
 
   @override
   String get contactSupport => 'Contact support';
@@ -357,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBugReport =>
-      'If you tap Report a bug or Contact support, the app opens the project\'s GitHub page in your browser with a draft. This happens only when you tap one of them. The draft contains only the app version and build number and your phone\'s operating system version, and you can edit or remove them before you submit. GitHub\'s own terms and privacy policy apply there. The app itself still makes no network connections.';
+      'If you tap Report a bug or Contact support, the app opens a new issue on the project\'s GitHub page in your browser. This happens only when you tap one of them. The link carries a draft with a few questions, the app version and build number, and your phone\'s operating system version. GitHub receives that draft when the page opens, even if you never post it. You can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub\'s own terms and privacy policy apply there. The app itself still makes no network connections.';
 
   @override
   String get privacySourceHeading => 'Source Code';

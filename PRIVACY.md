@@ -20,7 +20,7 @@ The app asks for permission to find and connect to nearby Bluetooth devices. It 
 
 ## Bug Reports and Support
 
-If you tap Report a bug or Contact support, the app opens the project's GitHub page in your browser with a draft. This happens only when you tap one of them. The draft contains only the app version and build number and your phone's operating system version, and you can edit or remove them before you submit. GitHub's own terms and privacy policy apply there. The app itself still makes no network connections.
+If you tap Report a bug or Contact support, the app opens a new issue on the project's GitHub page in your browser. This happens only when you tap one of them. The link carries a draft with a few questions, the app version and build number, and your phone's operating system version. GitHub receives that draft when the page opens, even if you never post it. You can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub's own terms and privacy policy apply there. The app itself still makes no network connections.
 
 ## Source Code
 
