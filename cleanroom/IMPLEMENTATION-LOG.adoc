@@ -320,3 +320,9 @@ On 2026-12-30 Tag decided that `decodeScanRecord` keeps decoding a record that a
 * The iBeacon structure and the encrypted block share no content.
 * The block is picked by its length and type, so a beacon structure cannot be mistaken for it.
 * Skipping the record would drop every reading that arrives beside a beacon structure.
+
+=== 2026-12-31
+
+The adapter's `scan()` now asks Android for low latency mode. Before this it passed no scan mode, so Android used its default, low power.
+
+Observed on a Pixel on 2026-12-31 with the default mode: a monitor that came into range during a running scan took several seconds or longer to appear. The effect of the change has not been measured on hardware.
