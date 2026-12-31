@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/app.dart';
+import 'package:libre_bm6_app/ble.dart';
 import 'package:libre_bm6_app/legal_text.dart';
+import 'package:libre_bm6_app/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -131,6 +133,90 @@ void main() {
       await tester.tap(find.text('I agree'));
       await tester.pumpAndSettle();
       expect(store.termsAccepted, isTrue);
+    });
+
+    testWidgets('shows all of the text that the hash covers, in order', (
+      tester,
+    ) async {
+      // Tall enough for the lazy list to build every section.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 10000);
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, prefs: {});
+
+      final shown = tester.widgetList<RichText>(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        [for (final text in shown) text.text.toPlainText()],
+        [
+          termsDateLine(english),
+          english.termsGateIntro,
+          for (final (heading, body) in termsSections(english)) ...[
+            heading,
+            body,
+          ],
+        ],
+      );
+    });
+
+    testWidgets('main records the date and hash of the current terms', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      await app.main();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('I agree'));
+      await tester.pumpAndSettle();
+
+      final agreement = await savedAgreement();
+      expect(agreement, containsPair('date', termsDate));
+      expect(agreement, containsPair('hash', termsHash()));
+    });
+
+    testWidgets('uses no Bluetooth until the terms are accepted', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      final fake = FakeBle().ble;
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        LibreBm6App(
+          store: await loadStore(),
+          ble: Ble(
+            scan: () {
+              calls.add('scan');
+              return fake.scan();
+            },
+            liveData: (id) {
+              calls.add('liveData');
+              return fake.liveData(id);
+            },
+            ready: () {
+              calls.add('ready');
+              return fake.ready();
+            },
+            turnedOff: () {
+              calls.add('turnedOff');
+              return fake.turnedOff();
+            },
+          ),
+          env: FakeEnv().env,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('I agree'), findsOneWidget);
+      expect(calls, isEmpty);
+
+      await tester.tap(find.text('I agree'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+      await tester.pump();
+      expect(calls, contains('ready'));
     });
 
     testWidgets('links to the privacy policy from the first-launch page', (
