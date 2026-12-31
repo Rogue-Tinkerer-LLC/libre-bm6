@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _url = RegExp(r'https://\S+');
 const _trailingPunctuation = '.,;:!?)"\'';

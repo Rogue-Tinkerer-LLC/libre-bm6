@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_env.dart';
 import 'ble.dart';
@@ -27,6 +27,10 @@ ThemeData buildTheme(Brightness brightness) {
       outline: fg,
       surfaceTint: Colors.transparent,
     ),
+    // The dimming that package:flutter/material.dart had. The default in
+    // material_ui is lighter.
+    dialogTheme: const DialogThemeData(barrierColor: Colors.black54),
+    drawerTheme: const DrawerThemeData(scrimColor: Colors.black54),
   );
 }
 
