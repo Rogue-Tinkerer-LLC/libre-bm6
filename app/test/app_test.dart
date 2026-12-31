@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/app.dart';
@@ -70,7 +72,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.termsAccepted, isTrue);
-      expect(await savedAgreement(), containsPair('hash', termsHash()));
+      final hash = sha256.convert(File('../TERMS.md').readAsBytesSync());
+      expect(await savedAgreement(), containsPair('hash', '$hash'));
     });
 
     testWidgets('skips the terms once accepted', (tester) async {
