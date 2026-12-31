@@ -73,7 +73,8 @@ class _ScannerPageState extends State<ScannerPage> {
     final readiness = await widget.ble.ready();
     if (!mounted) return;
     setState(() => _readiness = readiness);
-    if (readiness != BleReadiness.ready) return;
+    // A pull during the first check runs a second check alongside it.
+    if (readiness != BleReadiness.ready || _subscription != null) return;
     _subscription = widget.ble.scan().listen((result) {
       final (:deviceId, :advertisement) = result;
       if (!matchesDeviceId(deviceId, advertisement.mac)) return;

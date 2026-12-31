@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/ble.dart';
@@ -155,6 +157,31 @@ void main() {
       await pullDown(tester);
 
       expect(ble.scanListens, 2);
+    });
+
+    testWidgets('pulling down while checking Bluetooth scans once', (
+      tester,
+    ) async {
+      final ble = await openScanner(
+        tester,
+        ble: FakeBle()..readyGate = Completer(),
+      );
+      expect(find.textContaining('Checking Bluetooth'), findsOneWidget);
+      await pullDown(tester);
+      ble.readyGate!.complete(BleReadiness.ready);
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      for (final scan in ble.scanStreams) {
+        scan.add((deviceId: deviceId, advertisement: advertisement()));
+      }
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(ble.scanListens, 1);
+      expect(ble.scanCancels, 1);
     });
 
     testWidgets('pulling down shows a failed readiness check', (tester) async {
