@@ -63,6 +63,15 @@ android {
     }
 }
 
+if (!keystorePropertiesFile.exists()) {
+    gradle.taskGraph.whenReady {
+        if (hasTask(":app:validateSigningRelease")) {
+            // Flutter runs Gradle with -q, which hides logger.warn.
+            logger.quiet("WARNING: key.properties is missing. This release build is signed with the debug key, and the store will reject it.")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
