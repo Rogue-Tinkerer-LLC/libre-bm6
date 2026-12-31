@@ -84,8 +84,15 @@ class FakeBle extends UniversalBlePlatform {
   @override
   Stream<Uint8List> characteristicValueStream(
     String deviceId,
-    String characteristicId,
-  ) => tracked(super.characteristicValueStream(deviceId, characteristicId));
+    String characteristicId, {
+    String? serviceId,
+  }) => tracked(
+    super.characteristicValueStream(
+      deviceId,
+      characteristicId,
+      serviceId: serviceId,
+    ),
+  );
 
   @override
   Future<void> startScan({
