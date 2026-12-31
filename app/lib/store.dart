@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bluetooth_cache.dart';
+
 class SavedDevice {
   const SavedDevice(this.id, this.alias);
 
@@ -79,6 +81,9 @@ class Store extends ChangeNotifier {
   Future<void> remove(String id) async {
     _devices.removeWhere((d) => d.id == id);
     await _persist();
+    // A connection still being set up can write the address back afterwards.
+    // The next start clears it.
+    await clearBluetoothCache();
   }
 
   Future<void> _persist() async {
