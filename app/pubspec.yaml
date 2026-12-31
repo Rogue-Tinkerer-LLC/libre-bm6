@@ -12,8 +12,6 @@ dependencies:
   device_info_plus: ^13.3.0
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   intl: any
   libre_bm6_universal_ble:
     path: ../packages/libre_bm6_universal_ble
