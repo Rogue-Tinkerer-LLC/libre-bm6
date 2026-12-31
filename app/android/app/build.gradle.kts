@@ -48,6 +48,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the store copy instead of replacing it.
+            applicationIdSuffix = ".dev"
+        }
         release {
             // Fall back to the debug key without key.properties so `flutter run --release` and CI work.
             signingConfig = if (keystorePropertiesFile.exists()) {
