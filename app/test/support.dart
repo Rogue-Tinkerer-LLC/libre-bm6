@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,11 +93,18 @@ class FakeEnv {
 }
 
 /// Preferences in which the current Terms are accepted.
-Map<String, Object> get accepted => {'acceptedTerms': termsFingerprint()};
+Map<String, Object> get accepted => {
+  'termsAgreement': jsonEncode({
+    'date': termsDate,
+    'hash': termsHash(),
+    'agreedAt': '2026-12-30T21:04:05.000Z',
+  }),
+};
 
 Future<Store> loadStore() async => Store(
   await SharedPreferences.getInstance(),
-  termsFingerprint: termsFingerprint(),
+  termsDate: termsDate,
+  termsHash: termsHash(),
 );
 
 Future<Store> pumpApp(

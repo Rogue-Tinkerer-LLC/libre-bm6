@@ -1,11 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const deviceId = 'A1:B2:C3:D4:E5:F6';
 
-Future<Store> reload() async =>
-    Store(await SharedPreferences.getInstance(), termsFingerprint: 'abc');
+const agreement = {
+  'date': '2026-12-30',
+  'hash': 'abc',
+  'agreedAt': '2026-12-30T21:04:05.000Z',
+};
+
+Future<Store> reload({
+  String termsDate = '2026-12-30',
+  String termsHash = 'abc',
+}) async => Store(
+  await SharedPreferences.getInstance(),
+  termsDate: termsDate,
+  termsHash: termsHash,
+  now: () => DateTime.utc(2026, 12, 30, 21, 4, 5).toLocal(),
+);
 
 void main() {
   group('Store', () {
@@ -18,19 +33,35 @@ void main() {
       expect(store.devices, isEmpty);
     });
 
-    test('persists terms acceptance as the fingerprint', () async {
+    test('persists the date, the hash, and when the user agreed', () async {
       await (await reload()).acceptTerms();
 
       expect((await reload()).termsAccepted, isTrue);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('acceptedTerms'), 'abc');
+      expect(jsonDecode(prefs.getString('termsAgreement')!), agreement);
     });
 
-    test('asks again when the Terms fingerprint changes', () async {
+    test('asks again when only the date of the Terms changes', () async {
       await (await reload()).acceptTerms();
-      final prefs = await SharedPreferences.getInstance();
 
-      expect(Store(prefs, termsFingerprint: 'abd').termsAccepted, isFalse);
+      expect((await reload(termsDate: '2026-12-31')).termsAccepted, isFalse);
+    });
+
+    test('asks again when only the hash of the Terms changes', () async {
+      await (await reload()).acceptTerms();
+
+      expect((await reload(termsHash: 'abd')).termsAccepted, isFalse);
+    });
+
+    test('replaces the old fingerprint, which is not an agreement', () async {
+      SharedPreferences.setMockInitialValues({'acceptedTerms': 'abc'});
+      final store = await reload();
+      expect(store.termsAccepted, isFalse);
+
+      await store.acceptTerms();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {'termsAgreement'});
     });
 
     test('persists added, renamed, and removed devices', () async {
@@ -68,15 +99,22 @@ void main() {
         expect(store.devices, isEmpty);
       });
 
-      test(
-        'treats a non-string accepted-terms value as not accepted',
-        () async {
-          expect(
-            (await reloadWith({'acceptedTerms': 5})).termsAccepted,
-            isFalse,
-          );
-        },
-      );
+      for (final (name, value) in <(String, Object)>[
+        ('a non-string', 5),
+        ('invalid JSON', 'not json'),
+        ('JSON that is not an object', '["2026-12-30","abc"]'),
+        for (final field in agreement.keys) ...[
+          ('no $field', jsonEncode({...agreement}..remove(field))),
+          ('a non-string $field', jsonEncode({...agreement, field: 5})),
+        ],
+        ('an unreadable time', jsonEncode({...agreement, 'agreedAt': 'x'})),
+      ]) {
+        test('treats an agreement with $name as not accepted', () async {
+          final store = await reloadWith({'termsAgreement': value});
+
+          expect(store.termsAccepted, isFalse);
+        });
+      }
     });
 
     test('notifies listeners on change', () async {

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/legal_text.dart';
 
@@ -64,21 +65,23 @@ void main() {
     }
   });
 
-  group('fnv1a64', () {
-    test('matches the published FNV-1a 64-bit vectors', () {
-      expect(fnv1a64(''), 'cbf29ce484222325');
-      expect(fnv1a64('a'), 'af63dc4c8601ec8c');
-      expect(fnv1a64('foobar'), '85944171f73967e8');
-    });
-
-    test('is deterministic and changes with one character', () {
-      expect(fnv1a64('Terms v1'), fnv1a64('Terms v1'));
-      expect(fnv1a64('Terms v1'), isNot(fnv1a64('Terms v2')));
-    });
+  test('the Terms are the ones pinned here', () {
+    const reason =
+        'The Terms text changed, so every user is asked to agree again. '
+        'Update termsDate when the change is one of substance, regenerate the '
+        'documents with $regenerateCommand, then update this date and hash on '
+        'purpose.';
+    expect(termsDate, '2026-12-30', reason: reason);
+    expect(
+      termsHash(),
+      '29e0a641151c2eb81acaaa014a556f89f8005f00eb1430dbc6cf7c08d0750286',
+      reason: reason,
+    );
   });
 
-  test('termsFingerprint is stable and 16 hex digits', () {
-    expect(termsFingerprint(), termsFingerprint());
-    expect(termsFingerprint(), matches(RegExp(r'^[0-9a-f]{16}$')));
+  test('termsHash is the SHA-256 of TERMS.md', () {
+    final bytes = File('../TERMS.md').readAsBytesSync();
+
+    expect(termsHash(), sha256.convert(bytes).toString());
   });
 }

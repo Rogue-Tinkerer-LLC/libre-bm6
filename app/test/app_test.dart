@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/app.dart';
@@ -5,6 +7,11 @@ import 'package:libre_bm6_app/legal_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
+
+Future<Object?> savedAgreement() async {
+  final prefs = await SharedPreferences.getInstance();
+  return jsonDecode(prefs.getString('termsAgreement')!);
+}
 
 void main() {
   group('terms gate', () {
@@ -20,19 +27,26 @@ void main() {
 
       expect(find.text('Saved Battery Monitors'), findsOneWidget);
       expect(store.termsAccepted, isTrue);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('acceptedTerms'), termsFingerprint());
+      final agreement = await savedAgreement();
+      expect(agreement, containsPair('date', termsDate));
+      expect(agreement, containsPair('hash', termsHash()));
 
       // Relaunch.
       await tester.pumpWidget(const SizedBox());
-      await pumpApp(tester, prefs: {'acceptedTerms': termsFingerprint()});
+      await pumpApp(tester, prefs: {'termsAgreement': jsonEncode(agreement)});
       expect(find.text('Saved Battery Monitors'), findsOneWidget);
     });
 
     testWidgets('shows the terms again when they have changed', (tester) async {
       await pumpApp(
         tester,
-        prefs: {'acceptedTerms': fnv1a64('an older version of the Terms')},
+        prefs: {
+          'termsAgreement': jsonEncode({
+            'date': termsDate,
+            'hash': 'the hash of an older version of the Terms',
+            'agreedAt': '2026-12-30T21:04:05.000Z',
+          }),
+        },
       );
 
       expect(find.text('I agree'), findsOneWidget);
@@ -46,9 +60,7 @@ void main() {
       expect(find.text('I agree'), findsOneWidget);
     });
 
-    testWidgets('stores the same fingerprint under another locale', (
-      tester,
-    ) async {
+    testWidgets('stores the same hash under another locale', (tester) async {
       tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
       final store = await pumpApp(tester, prefs: {});
@@ -56,8 +68,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.termsAccepted, isTrue);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('acceptedTerms'), termsFingerprint());
+      expect(await savedAgreement(), containsPair('hash', termsHash()));
     });
 
     testWidgets('skips the terms once accepted', (tester) async {

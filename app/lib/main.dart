@@ -12,7 +12,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   runApp(
     LibreBm6App(
-      store: Store(prefs, termsFingerprint: termsFingerprint()),
+      store: Store(prefs, termsDate: termsDate, termsHash: termsHash()),
       ble: Ble.platform,
       env: AppEnv.platform,
     ),
