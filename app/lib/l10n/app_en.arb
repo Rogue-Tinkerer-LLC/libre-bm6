@@ -6,7 +6,7 @@
   },
   "accept": "I agree",
   "@accept": {
-    "description": "Button that accepts the Terms of Service on first launch. termsLicense quotes this label."
+    "description": "Button that accepts the Terms of Service, on first launch and whenever they change. termsLicense quotes this label."
   },
   "cancel": "Cancel",
   "save": "Save",
@@ -202,7 +202,7 @@
   },
   "termsGateIntro": "Please read these terms before you use Libre BM6. Readings may be wrong, so do not rely on the app for any safety decision, and never use it while driving. The sections that matter most are No Warranty, No Liability, Readings May Be Wrong, and Safety.",
   "@termsGateIntro": {
-    "description": "Shown with the Terms of Service on first launch only. Not part of the terms. It names four of their section headings."
+    "description": "Shown with the Terms of Service on first launch and whenever they change. Not part of the terms. It names four of their section headings."
   },
   "termsSummaryHeading": "The Short Version",
   "termsSummary": "This app is free software. It comes with no warranty, and nobody who made it is liable for what happens when you use it. Please do not rely on it for safety, and never use it while driving.",

@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// **'Libre BM6'**
   String get appTitle;
 
-  /// Button that accepts the Terms of Service on first launch. termsLicense quotes this label.
+  /// Button that accepts the Terms of Service, on first launch and whenever they change. termsLicense quotes this label.
   ///
   /// In en, this message translates to:
   /// **'I agree'**
@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// **'Last updated: {date}'**
   String termsUpdated(DateTime date);
 
-  /// Shown with the Terms of Service on first launch only. Not part of the terms. It names four of their section headings.
+  /// Shown with the Terms of Service on first launch and whenever they change. Not part of the terms. It names four of their section headings.
   ///
   /// In en, this message translates to:
   /// **'Please read these terms before you use Libre BM6. Readings may be wrong, so do not rely on the app for any safety decision, and never use it while driving. The sections that matter most are No Warranty, No Liability, Readings May Be Wrong, and Safety.'**
