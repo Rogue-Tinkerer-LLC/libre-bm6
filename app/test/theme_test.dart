@@ -7,9 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
-/// The heaviest weight the app's own text may ask for. The rule allows 600, but
-/// no 600 face is bundled, so 600 would be drawn with the 700 face.
-const _heaviest = 500;
+/// The app's own text goes no heavier than 600; 700 is only for framework pages.
+const _heaviest = 600;
 
 Map<String, TextStyle?> _styles(TextTheme theme) => {
   'displayLarge': theme.displayLarge,
@@ -68,7 +67,7 @@ void _expectInterOnScreen(WidgetTester tester) {
 
 void main() {
   for (final brightness in Brightness.values) {
-    test('every ${brightness.name} text style is Inter, at most 500', () {
+    test('every ${brightness.name} text style is Inter, at most 600', () {
       final theme = buildTheme(brightness);
       final typography = theme.typography;
       // The weights are only filled in with the geometry of a script.
@@ -91,7 +90,7 @@ void main() {
     });
   }
 
-  testWidgets('the text on screen is Inter, at most 500', (tester) async {
+  testWidgets('the text on screen is Inter, at most 600', (tester) async {
     await pumpApp(tester, prefs: {});
     _expectInterOnScreen(tester);
 
@@ -104,7 +103,7 @@ void main() {
     _expectInterOnScreen(tester);
   });
 
-  testWidgets('the menu and the dialog are Inter, at most 500', (tester) async {
+  testWidgets('the menu and the dialog are Inter, at most 600', (tester) async {
     await pumpApp(
       tester,
       prefs: {...accepted, 'devices': '[{"id":"$deviceId","alias":"Car"}]'},
@@ -118,7 +117,7 @@ void main() {
     _expectInterOnScreen(tester);
   });
 
-  testWidgets('the three Inter weights are declared and bundled', (
+  testWidgets('the four Inter weights are declared and bundled', (
     tester,
   ) async {
     final manifest = jsonDecode(
@@ -131,9 +130,10 @@ void main() {
     expect(inter['fonts'], [
       {'asset': 'assets/fonts/Inter-Regular.ttf', 'weight': 400},
       {'asset': 'assets/fonts/Inter-Medium.ttf', 'weight': 500},
+      {'asset': 'assets/fonts/Inter-SemiBold.ttf', 'weight': 600},
       {'asset': 'assets/fonts/Inter-Bold.ttf', 'weight': 700},
     ]);
-    for (final font in ['Regular', 'Medium', 'Bold']) {
+    for (final font in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
       final data = await rootBundle.load('assets/fonts/Inter-$font.ttf');
       expect(data.lengthInBytes, greaterThan(100000));
     }
