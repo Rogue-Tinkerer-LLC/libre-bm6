@@ -276,3 +276,41 @@ These are hardware observations for Tag to relay.
 * Work built on top of the frozen library is outside the scope of this log.
 * On 2026-12-30 Tag lifted the freeze of 2026-11-14 entirely, which supersedes the two entries above: "Approved. We can remove the freeze entirely. That was only while working in the 'clean room'. Any changes we layer on top are our own."
 * Later changes to the packages are the project's own work, layered on the clean-room implementation. The clean-room reading rules still apply.
+
+== Changes after the freeze
+
+=== 2026-12-30
+
+Made under the clean-room reading rules. Sources read were the two specification files, the packages, and `universal_ble` 3.5.5 in the local package cache. Nothing was run on hardware.
+
+[cols="1,4"]
+|===
+|Commit |Change
+
+|`cc548a9`
+|Raised the adapter's `universal_ble` constraint to `^3.5.5`, the version the app locks. The old constraint admitted versions the tests could not compile against.
+
+|`4fbf6c4`
+|Matched the test fake to the `serviceId` parameter that `universal_ble` 3.4.0 added to `characteristicValueStream`.
+
+|`df20a0e`
+|Closed four cleanup gaps in the adapter (see below).
+
+|`fb7bbb3`
+|Added codec tests for a non-zero advertisement status, other temperature sign bytes, event counters above 255, a wrong second header byte, and data after the zero terminator in a scan record.
+
+|`ad4bc03`
+|Added adapter tests for a scan that cannot start, an error on the scan result stream, and a valid frame after a disconnect.
+
+|`91e1ffa`
+|Smoke tool: a malformed notification is printed instead of throwing, a missing `bluetoothctl` no longer leaves the subscriptions open, and advertisements count as "while connected" only after the first live frame. Checked with the analyzer only.
+|===
+
+The cleanup gaps came from a code review and were each reproduced with a forced error in the fake platform. None was reachable from the app.
+
+* After a setup failure, a paused `liveData()` listener kept the device connected until it resumed or cancelled. A setup failure now tears down by itself, once.
+* A subscription that failed to cancel left the other one open and skipped the disconnect. Every subscription is now cancelled, the disconnect always runs, and the cancel error is dropped.
+* A failure to install the second listener leaked the first. Each subscription is now registered as soon as it exists.
+* Cancelling a `scan()` subscription could still throw when the result stream failed to cancel. It no longer does.
+
+The specification does not mention a zero terminator in the raw record. `decodeScanRecord` stops there because a zero length byte ends the significant part of the data under the general Bluetooth advertising format.
