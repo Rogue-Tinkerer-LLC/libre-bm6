@@ -35,7 +35,6 @@ List<LegalSection> termsSections(AppLocalizations l) => [
 List<LegalSection> privacySections(AppLocalizations l) => [
   (l.privacySummaryHeading, l.privacySummary),
   (l.privacyStoredHeading, l.privacyStored),
-  (l.privacyNotDoneHeading, l.privacyNotDone),
   (l.privacyBluetoothHeading, l.privacyBluetooth),
   (l.privacyBugReportHeading, l.privacyBugReport),
   (l.privacySourceHeading, l.privacySource),

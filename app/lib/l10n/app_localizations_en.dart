@@ -329,21 +329,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySummary =>
-      'We treat you and your data the way we want to be treated. There is no account, no ads, and no tracking. Nothing leaves your phone unless you choose to report a bug or ask for support.';
+      'We treat you and your data the way we want to be treated. There is no account, no ads, no tracking, and no crash reporting. The app makes no network connections and does not access your location. Nothing leaves your phone unless you choose to report a bug or ask for support.';
 
   @override
   String get privacyStoredHeading => 'What the App Stores';
 
   @override
   String get privacyStored =>
-      'The app stores only the battery monitors you save: each one\'s Bluetooth identifier and the name you give it. It also keeps a record of your agreement to the Terms of Service: the date of the terms, a SHA-256 hash of their text, and when you agreed. This stays in the app\'s private storage on your phone. Where the system allows it, the app excludes this from backups. Otherwise, your phone\'s own backup may include it. Deleting a battery monitor removes it. Uninstalling the app removes everything from your phone.';
-
-  @override
-  String get privacyNotDoneHeading => 'What the App Does Not Do';
-
-  @override
-  String get privacyNotDone =>
-      'There is no account, sign-in, advertising, analytics, or crash reporting. The app makes no network connections, so it sends nothing off your phone. It does not access your location.';
+      'The app stores only the battery monitors you save: each one\'s Bluetooth identifier and the name you give it. It also keeps a record of your agreement to the Terms of Service. This stays in the app\'s private storage on your phone. Where the system allows it, the app excludes this from backups. Otherwise, your phone\'s own backup may include it. Deleting a battery monitor removes it. Uninstalling the app removes everything from your phone.';
 
   @override
   String get privacyBluetoothHeading => 'Bluetooth Permissions';
@@ -357,7 +350,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBugReport =>
-      'If you tap Report a bug or Contact support, the app opens a new issue on the project\'s GitHub page in your browser. This happens only when you tap one of them. The link carries a draft with a few questions, the app version and build number, and your phone\'s operating system version. GitHub receives that draft when the page opens, even if you never post it. You can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub\'s own terms and privacy policy apply there. The app itself still makes no network connections.';
+      'If you tap Report a bug or Contact support, your browser opens a new issue on the project\'s GitHub page. The draft holds the app version and your phone\'s operating system version, and you can edit it before you post. Issues are public, so please leave out anything you want to keep private. GitHub\'s own terms and privacy policy apply there.';
 
   @override
   String get privacySourceHeading => 'Source Code';
@@ -371,7 +364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyChanges =>
-      'This policy may change in a future version of the app. The policy shown in the version you use is the one that applies.';
+      'The policy shown in the version you use is the one that applies.';
 
   @override
   String get privacyContactHeading => 'Contact';
