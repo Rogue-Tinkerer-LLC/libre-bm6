@@ -12,6 +12,7 @@ export 'package:libre_bm6/libre_bm6.dart';
 /// mode).
 ///
 /// Scanning starts on listen and stops when the subscription is cancelled.
+/// On Android it scans in low latency mode.
 /// Cancelling never throws.
 /// Compare [Advertisement.mac] to `deviceId` where the platform reports a MAC.
 ///
@@ -54,6 +55,11 @@ Stream<({String deviceId, Advertisement advertisement})> scan() {
       );
       UniversalBle.startScan(
         scanFilter: ScanFilter(withServices: [serviceUuid]),
+        // Android defaults to low power, which is slow to notice a monitor
+        // that comes into range.
+        platformConfig: PlatformConfig(
+          android: AndroidOptions(scanMode: AndroidScanMode.lowLatency),
+        ),
       ).catchError(controller.addError);
     },
     onCancel: () async {

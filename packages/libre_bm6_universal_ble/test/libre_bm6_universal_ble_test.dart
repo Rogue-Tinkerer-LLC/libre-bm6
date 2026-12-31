@@ -26,6 +26,7 @@ ManufacturerData encryptedEntry(String plaintext) {
 class FakeBle extends UniversalBlePlatform {
   final calls = <String>[];
   ScanFilter? scanFilter;
+  PlatformConfig? platformConfig;
   Uint8List? written;
   BleOutputProperty? writeProperty;
   var connected = false;
@@ -113,6 +114,7 @@ class FakeBle extends UniversalBlePlatform {
     calls.add('startScan');
     if (failStartScan) throw StateError('scan refused');
     this.scanFilter = scanFilter;
+    this.platformConfig = platformConfig;
   }
 
   @override
@@ -208,6 +210,13 @@ void main() {
       expect(results.single.deviceId, deviceId);
       expect(results.single.advertisement.mac, 'A1:B2:C3:D4:E5:F6');
       expect(results.single.advertisement.voltage, closeTo(13.50, 1e-9));
+      await subscription.cancel();
+    });
+
+    test('asks Android for a low latency scan', () async {
+      final subscription = scan().listen((_) {});
+      await settle();
+      expect(ble.platformConfig?.android?.scanMode, AndroidScanMode.lowLatency);
       await subscription.cancel();
     });
 
