@@ -22,8 +22,9 @@ class TermsPage extends StatelessWidget {
       sections: termsSections(l),
       bottom: onAccept == null
           ? null
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          : OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).push(

@@ -96,6 +96,43 @@ void main() {
       expect(tester.widget<FilledButton>(button).enabled, isTrue);
     });
 
+    testWidgets('puts both buttons in one row at the normal text size', (
+      tester,
+    ) async {
+      await pumpApp(tester, prefs: {});
+
+      final privacy = tester.getRect(find.byType(TextButton));
+      final agree = tester.getRect(find.byType(FilledButton));
+      expect(privacy.left, 16);
+      expect(agree.right, 800 - 16);
+      expect(privacy.center.dy, agree.center.dy);
+    });
+
+    testWidgets('fits both buttons on a narrow phone at the largest text', (
+      tester,
+    ) async {
+      const screen = Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = screen;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 3.12;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final store = await pumpApp(tester, prefs: {});
+
+      expect(tester.takeException(), isNull);
+      for (final button in [TextButton, FilledButton]) {
+        final rect = tester.getRect(find.byType(button));
+        expect(
+          (Offset.zero & screen).expandToInclude(rect),
+          Offset.zero & screen,
+        );
+        expect(find.byType(button).hitTestable(), findsOneWidget);
+      }
+      await tester.tap(find.text('I agree'));
+      await tester.pumpAndSettle();
+      expect(store.termsAccepted, isTrue);
+    });
+
     testWidgets('links to the privacy policy from the first-launch page', (
       tester,
     ) async {
