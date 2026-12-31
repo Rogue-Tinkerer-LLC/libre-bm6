@@ -39,7 +39,11 @@ class Store extends ChangeNotifier {
     if (json is! String) return false;
     try {
       final agreement = jsonDecode(json) as Map<String, dynamic>;
-      DateTime.parse(agreement['agreedAt'] as String);
+      final agreedAt = agreement['agreedAt'] as String;
+      // Parsing alone accepts a date that does not exist, such as February 31.
+      if (DateTime.parse(agreedAt).toUtc().toIso8601String() != agreedAt) {
+        return false;
+      }
       return agreement['date'] == termsDate && agreement['hash'] == termsHash;
     } catch (_) {
       return false;

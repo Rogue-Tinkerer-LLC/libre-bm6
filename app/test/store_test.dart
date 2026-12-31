@@ -107,7 +107,13 @@ void main() {
           ('no $field', jsonEncode({...agreement}..remove(field))),
           ('a non-string $field', jsonEncode({...agreement, field: 5})),
         ],
-        ('an unreadable time', jsonEncode({...agreement, 'agreedAt': 'x'})),
+        for (final time in [
+          'x',
+          '2026-02-31T21:04:05.000Z',
+          '2026-12-30',
+          '2026-12-30T21:04:05.000',
+        ])
+          ('the time $time', jsonEncode({...agreement, 'agreedAt': time})),
       ]) {
         test('treats an agreement with $name as not accepted', () async {
           final store = await reloadWith({'termsAgreement': value});
