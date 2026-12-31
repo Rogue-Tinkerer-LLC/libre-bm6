@@ -78,10 +78,14 @@ Future<void> _livePhase(String deviceId) async {
   print('--- phase 2: liveData for 30 s, scanning alongside');
   final raw = UniversalBle.characteristicValueStream(deviceId, notifyUuid)
       .listen(
-        (v) => print('${_ts()} raw ${v.length} B: ${_hex(decryptBlock(v))}'),
+        (v) => print(
+          '${_ts()} raw ${v.length} B: '
+          '${v.length == 16 ? _hex(decryptBlock(v)) : 'malformed ${_hex(v)}'}',
+        ),
       );
   final scanning = scan().listen((event) {
-    if (event.deviceId != deviceId) return;
+    // The first live frame proves the connection is up.
+    if (event.deviceId != deviceId || times.isEmpty) return;
     adverts++;
     print('${_ts()} advert while connected V=${event.advertisement.voltage}');
   });
@@ -106,19 +110,22 @@ Future<void> _livePhase(String deviceId) async {
       if (!done.isCompleted) done.complete();
     },
   );
-  await Future.any([
-    done.future,
-    Future<void>.delayed(const Duration(seconds: 30)),
-  ]);
-  print('${_ts()} during session: ${await _connected(deviceId)}');
-  final watch = Stopwatch()..start();
-  await sub.cancel().timeout(
-    const Duration(seconds: 15),
-    onTimeout: () => print('${_ts()} cancel TIMED OUT'),
-  );
-  print('${_ts()} cancel took ${watch.elapsedMilliseconds} ms');
-  await raw.cancel();
-  await scanning.cancel();
+  try {
+    await Future.any([
+      done.future,
+      Future<void>.delayed(const Duration(seconds: 30)),
+    ]);
+    print('${_ts()} during session: ${await _connected(deviceId)}');
+  } finally {
+    final watch = Stopwatch()..start();
+    await sub.cancel().timeout(
+      const Duration(seconds: 15),
+      onTimeout: () => print('${_ts()} cancel TIMED OUT'),
+    );
+    print('${_ts()} cancel took ${watch.elapsedMilliseconds} ms');
+    await raw.cancel();
+    await scanning.cancel();
+  }
   await Future<void>.delayed(const Duration(seconds: 2));
   print('${_ts()} after cancel: ${await _connected(deviceId)}');
   print(
