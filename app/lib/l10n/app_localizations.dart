@@ -598,7 +598,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySummary.
   ///
   /// In en, this message translates to:
-  /// **'We treat you and your data the way we want to be treated. There is no account, no ads, no tracking, and no crash reporting. The app makes no network connections and does not access your location. Nothing leaves your phone unless you choose to report a bug or ask for support.'**
+  /// **'We treat you and your data the way we want to be treated. There is no account, no ads, no tracking, and no crash reporting. The app makes no network connections and does not access your location. The app sends nothing from your phone unless you choose to report a bug or ask for support.'**
   String get privacySummary;
 
   /// No description provided for @privacyStoredHeading.

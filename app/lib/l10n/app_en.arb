@@ -233,7 +233,7 @@
     }
   },
   "privacySummaryHeading": "The Short Version",
-  "privacySummary": "We treat you and your data the way we want to be treated. There is no account, no ads, no tracking, and no crash reporting. The app makes no network connections and does not access your location. Nothing leaves your phone unless you choose to report a bug or ask for support.",
+  "privacySummary": "We treat you and your data the way we want to be treated. There is no account, no ads, no tracking, and no crash reporting. The app makes no network connections and does not access your location. The app sends nothing from your phone unless you choose to report a bug or ask for support.",
   "privacyStoredHeading": "What the App Stores",
   "privacyStored": "The app stores only the battery monitors you save: each one's Bluetooth identifier and the name you give it. It also keeps a record of your agreement to the Terms of Service: the date of the terms, a fingerprint of their exact text (a SHA-256 hash), and when you agreed. This stays in the app's private storage on your phone. Where the system allows it, the app excludes this from backups. Otherwise, your phone's own backup may include it. Deleting a battery monitor removes it. Uninstalling the app removes everything from your phone.",
   "privacyBluetoothHeading": "Bluetooth Permissions",
