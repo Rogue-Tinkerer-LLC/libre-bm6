@@ -49,6 +49,9 @@ class FakeBle {
   /// Thrown by a scan cancel, as stopping a scan does while Bluetooth is off.
   Object? scanCancelError;
 
+  /// How long a live-data cancel takes to disconnect.
+  Duration liveCancelDelay = Duration.zero;
+
   /// When set, `ready` waits for it instead of answering [readiness] at once.
   Completer<BleReadiness>? readyGate;
 
@@ -70,7 +73,17 @@ class FakeBle {
       return controller.stream;
     },
     liveData: (id) {
-      final controller = StreamController<LiveData>(onCancel: () async {});
+      late final StreamController<LiveData> controller;
+      controller = StreamController<LiveData>(
+        onCancel: () async {
+          if (liveCancelDelay == Duration.zero) return;
+          await Future<void>.delayed(liveCancelDelay);
+          // A phone has one link per device, so this ends every stream on it.
+          for (final other in liveStreams) {
+            if (other != controller) unawaited(other.close());
+          }
+        },
+      );
       liveStreams.add(controller);
       return controller.stream;
     },

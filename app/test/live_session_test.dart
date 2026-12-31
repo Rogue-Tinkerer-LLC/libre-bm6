@@ -324,6 +324,87 @@ void main() {
       });
     });
 
+    group('after another session for the same device closed', () {
+      /// Closes a session whose cancel takes 30 s, then starts a new one.
+      LiveSession reopen(FakeAsync async) {
+        startSession(async, cancelDelay: const Duration(seconds: 30));
+        session.close();
+        final next = LiveSession(link.call, deviceId, onChange: () {})..start();
+        async.elapse(const Duration(milliseconds: 29999));
+        expect(link.streams, hasLength(1));
+        return next;
+      }
+
+      void finish(FakeAsync async, LiveSession next) {
+        next.close();
+        async.elapse(const Duration(minutes: 2));
+        expect(link.active, 0);
+        expect(link.maxActive, 1);
+      }
+
+      test('waits for that close, then allows a full first-frame wait', () {
+        fakeAsync((async) {
+          final next = reopen(async);
+          async.elapse(const Duration(milliseconds: 1));
+          expect(link.streams, hasLength(2));
+
+          async.elapse(const Duration(milliseconds: 39999));
+          expect(next.state, LinkState.connecting);
+          expect(next.lastError, isNull);
+          async.elapse(const Duration(milliseconds: 1));
+          expect(next.lastError, LinkProblem.notFound);
+          finish(async, next);
+        });
+      });
+
+      test('a restart during the wait connects once', () {
+        fakeAsync((async) {
+          final next = reopen(async)..restart();
+          async.elapse(const Duration(seconds: 1));
+
+          expect(link.streams, hasLength(2));
+          finish(async, next);
+        });
+      });
+
+      test('waits even if a session closed unstarted in between', () {
+        fakeAsync((async) {
+          startSession(async, cancelDelay: const Duration(seconds: 30));
+          session.close();
+          LiveSession(link.call, deviceId, onChange: () {}).close();
+          async.flushMicrotasks();
+          final next = LiveSession(link.call, deviceId, onChange: () {})
+            ..start();
+          async.elapse(const Duration(seconds: 29));
+          expect(link.streams, hasLength(1));
+
+          async.elapse(const Duration(seconds: 1));
+          expect(link.streams, hasLength(2));
+          finish(async, next);
+        });
+      });
+
+      test('closing during the wait never connects', () {
+        fakeAsync((async) {
+          finish(async, reopen(async));
+          expect(link.streams, hasLength(1));
+        });
+      });
+
+      test('another device does not wait', () {
+        fakeAsync((async) {
+          startSession(async, cancelDelay: const Duration(seconds: 30));
+          session.close();
+          final other = LiveSession(link.call, 'other', onChange: () {})
+            ..start();
+          expect(link.streams, hasLength(2));
+
+          other.close();
+          async.elapse(const Duration(minutes: 1));
+        });
+      });
+    });
+
     test('restart while live waits for the old cancel and resets backoff', () {
       fakeAsync((async) {
         startSession(async, cancelDelay: const Duration(seconds: 2));

@@ -148,6 +148,38 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('reopening waits for the old page to disconnect', (
+      tester,
+    ) async {
+      await openMonitor(tester);
+      final first = ble..liveCancelDelay = const Duration(seconds: 2);
+      await send(tester, frame());
+      await tester.pumpWidget(const SizedBox());
+
+      await tester.pumpWidget(
+        localized(
+          MonitorPage(
+            ble: first.ble,
+            device: const SavedDevice(deviceId, 'Car'),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Connecting…'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      // A stream that ends reports it only after its own 2 s cancel.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.text('The battery monitor disconnected.'), findsNothing);
+      expect(ble.liveStreams, hasLength(2));
+      await send(tester, frame());
+      expect(find.text('Live'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
     testWidgets('pulling down reconnects once and keeps the readings', (
       tester,
     ) async {

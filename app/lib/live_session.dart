@@ -26,6 +26,10 @@ class LiveSession {
     this.historyLength = 300,
   }) : _delay = firstDelay;
 
+  /// Unfinished closes by device ID. Sessions for one device share its link, so
+  /// a late disconnect would drop the next session's connection.
+  static final _closing = <String, Future<void>>{};
+
   final Stream<LiveData> Function(String deviceId) _connect;
   final String deviceId;
   final void Function() onChange;
@@ -68,7 +72,20 @@ class LiveSession {
   Completer<void>? _restartDone;
   Timer? _restartTimer;
 
-  void start() => _open();
+  /// Connects once any earlier session for this device has disconnected.
+  void start() {
+    final closing = _closing[deviceId];
+    if (closing == null) return _open();
+    _cancelling = closing;
+    _openAfterCancel();
+  }
+
+  void _openAfterCancel() {
+    final generation = _generation;
+    _cancelling.then((_) {
+      if (generation == _generation) _open();
+    });
+  }
 
   void _open() {
     if (_closed) return;
@@ -108,10 +125,7 @@ class LiveSession {
     _cancelling = _cancelling
         .then<void>((_) => old?.cancel())
         .catchError((Object _) {});
-    final generation = _generation;
-    _cancelling.then((_) {
-      if (generation == _generation) _open();
-    });
+    _openAfterCancel();
     return done.future;
   }
 
@@ -172,14 +186,20 @@ class LiveSession {
   }
 
   /// Stops reconnecting and disconnects. Completes once the disconnect has.
-  Future<void> close() async {
+  Future<void> close() {
     _closed = true;
     _settleRestart();
     _retry?.cancel();
     _watchdog?.cancel();
     final subscription = _subscription;
     _subscription = null;
-    await _cancelling;
-    await subscription?.cancel().catchError((Object _) {});
+    // A session closed before it started has not waited for the earlier one.
+    final closing = Future.wait([_cancelling, ?_closing[deviceId]])
+        .then<void>((_) => subscription?.cancel())
+        .catchError((Object _) {});
+    _closing[deviceId] = closing;
+    return closing.whenComplete(() {
+      if (identical(_closing[deviceId], closing)) _closing.remove(deviceId);
+    });
   }
 }
