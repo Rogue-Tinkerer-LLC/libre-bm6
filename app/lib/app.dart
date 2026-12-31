@@ -7,8 +7,9 @@ import 'l10n/app_localizations.dart';
 import 'legal_page.dart';
 import 'store.dart';
 
-/// Bundled with the app in weights 400 and 500, the only two that the theme's
-/// text styles ask for.
+/// Bundled with the app in weights 400, 500, and 700. The theme's own styles
+/// ask only for 400 and 500. 700 is there for pages the framework draws, such
+/// as the licenses page.
 const fontFamily = 'Inter';
 
 /// A strictly black and white theme, with no seed or accent colors.

@@ -42,3 +42,5 @@ flutter:
           weight: 400
         - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

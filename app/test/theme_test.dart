@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
-/// The heaviest bundled weight. Anything above it would be drawn as a fake
-/// bold.
+/// The heaviest weight the app's own text may ask for. The rule allows 600, but
+/// no 600 face is bundled, so 600 would be drawn with the 700 face.
 const _heaviest = 500;
 
 Map<String, TextStyle?> _styles(TextTheme theme) => {
@@ -118,7 +118,9 @@ void main() {
     _expectInterOnScreen(tester);
   });
 
-  testWidgets('both Inter weights are declared and bundled', (tester) async {
+  testWidgets('the three Inter weights are declared and bundled', (
+    tester,
+  ) async {
     final manifest = jsonDecode(
       await rootBundle.loadString('FontManifest.json'),
     ) as List<dynamic>;
@@ -129,8 +131,9 @@ void main() {
     expect(inter['fonts'], [
       {'asset': 'assets/fonts/Inter-Regular.ttf', 'weight': 400},
       {'asset': 'assets/fonts/Inter-Medium.ttf', 'weight': 500},
+      {'asset': 'assets/fonts/Inter-Bold.ttf', 'weight': 700},
     ]);
-    for (final font in ['Regular', 'Medium']) {
+    for (final font in ['Regular', 'Medium', 'Bold']) {
       final data = await rootBundle.load('assets/fonts/Inter-$font.ttf');
       expect(data.lengthInBytes, greaterThan(100000));
     }
