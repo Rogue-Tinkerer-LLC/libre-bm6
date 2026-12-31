@@ -331,6 +331,27 @@ void main() {
       expect((await loadStore()).devices, isEmpty);
     });
 
+    testWidgets('scrolls the last device clear of the Add button', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        prefs: {
+          ...accepted,
+          'devices': jsonEncode([
+            for (var i = 1; i <= 20; i++) {'id': 'id $i', 'alias': 'Car $i'},
+          ]),
+        },
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Actions for Car 20'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Rename'), findsOneWidget);
+    });
+
     testWidgets('opens the monitor for a tapped device', (tester) async {
       final ble = FakeBle();
       await pumpApp(tester, prefs: saved, ble: ble);

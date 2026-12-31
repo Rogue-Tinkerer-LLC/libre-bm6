@@ -105,6 +105,8 @@ class DevicesPage extends StatelessWidget {
                     ],
                   ),
                 ),
+              // The Add button's height and margins, so it covers no row.
+              const SizedBox(height: 88),
             ],
           );
         },
