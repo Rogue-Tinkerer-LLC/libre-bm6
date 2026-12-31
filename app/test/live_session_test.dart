@@ -173,6 +173,20 @@ void main() {
       });
     });
 
+    test('keeps an error after the first frame of a connection', () {
+      fakeAsync((async) {
+        startSession(async);
+        final error = ArgumentError('short notification');
+        link.last
+          ..add(frame())
+          ..addError(error)
+          ..add(frame());
+        async.flushMicrotasks();
+
+        expect(session.lastError, error);
+      });
+    });
+
     test('restarts when no frame arrives for 10 seconds while live', () {
       fakeAsync((async) {
         startSession(async);
