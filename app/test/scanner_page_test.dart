@@ -3,10 +3,26 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libre_bm6_app/ble.dart';
+import 'package:libre_bm6_app/devices_page.dart';
 import 'package:libre_bm6_app/scanner_page.dart';
+import 'package:libre_bm6_app/store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 import 'support.dart';
+
+/// A store whose save takes until [write] completes.
+class _SlowStore extends Store {
+  _SlowStore(super.prefs) : super(termsDate: '', termsHash: '');
+
+  final write = Completer<void>();
+
+  @override
+  Future<void> save(String id, String alias) async {
+    await super.save(id, alias);
+    await write.future;
+  }
+}
 
 void main() {
   group('matchesDeviceId', () {
@@ -299,6 +315,35 @@ void main() {
       ble.advertise((deviceId: deviceId, advertisement: advertisement()));
       await tester.pump();
       expect(find.text(deviceId), findsOneWidget);
+    });
+
+    testWidgets('leaving during a slow save keeps the home page', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final store = _SlowStore(await SharedPreferences.getInstance());
+      final ble = FakeBle();
+      await tester.pumpWidget(
+        localized(DevicesPage(store: store, ble: ble.ble, env: FakeEnv().env)),
+      );
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      ble.advertise((deviceId: deviceId, advertisement: advertisement()));
+      await tester.pump();
+      await tester.tap(find.text(deviceId));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(ScannerPage), findsOneWidget);
+      store.write.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saved Battery Monitors'), findsOneWidget);
     });
   });
 }

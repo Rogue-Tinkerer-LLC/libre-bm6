@@ -104,7 +104,9 @@ class _ScannerPageState extends State<ScannerPage> {
     );
     if (alias == null) return;
     await widget.store.save(deviceId, alias);
-    if (mounted) Navigator.of(context).pop();
+    // Popping after the user has already left would remove the home page.
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+    Navigator.of(context).pop();
   }
 
   @override
